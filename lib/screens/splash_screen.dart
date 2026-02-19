@@ -59,7 +59,7 @@ class _SplashScreenState extends State<SplashScreen> {
                   fit: BoxFit.contain,
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 10),
               const Text(
                 "TodoMate",
                 style: TextStyle(

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../models/todo_model.dart';
 import '../services/hive_todo_service.dart';
 import 'package:first_flutter_app/widgets/rounded_field.dart';
-
 import '../widgets/custom_app_bar.dart';
 
 class TodoFormScreen extends StatefulWidget {
@@ -62,43 +61,40 @@ class _TodoFormScreenState extends State<TodoFormScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
-      child: Scaffold(
-        appBar: buildMyAppBar(
-          title: isEdit ? "Edit TODO" : "Add TODO",
-          actions: [
-            if (!isEdit)
-              IconButton(icon: const Icon(Icons.check), onPressed: saveTodo),
-
-            if (isEdit) ...[
-              IconButton(icon: const Icon(Icons.check), onPressed: saveTodo),
-              IconButton(icon: const Icon(Icons.delete_outline),onPressed: deleteTodo),
-            ],
+    return Scaffold(
+      appBar: buildMyAppBar(
+        title: isEdit ? "Edit TODO" : "Add TODO",
+        actions: [
+          if (!isEdit)
+            IconButton(icon: const Icon(Icons.check), onPressed: saveTodo),
+    
+          if (isEdit) ...[
+            IconButton(icon: const Icon(Icons.check), onPressed: saveTodo),
+            IconButton(icon: const Icon(Icons.delete_outline),onPressed: deleteTodo),
           ],
-        ),
-        body: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            children: [
-              LabeledInputField(
-                label: "Title",
-                controller: titleController,
-                keyboard: TextInputType.text,
-                hint: "Title",
+        ],
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          children: [
+            LabeledInputField(
+              label: "Title",
+              controller: titleController,
+              keyboard: TextInputType.text,
+              hint: "Title",
+            ),
+            const SizedBox(height: 12),
+            Expanded(
+              child: LabeledInputField(
+                label: "Description",
+                expands: true,
+                controller: descController,
+                keyboard: TextInputType.multiline,
+                hint: "Write details...",
               ),
-              const SizedBox(height: 12),
-              Expanded(
-                child: LabeledInputField(
-                  label: "Description",
-                  expands: true,
-                  controller: descController,
-                  keyboard: TextInputType.multiline,
-                  hint: "Write details...",
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 class LabeledInputField extends StatelessWidget {
   final String label;
@@ -105,9 +106,9 @@ class _FormField extends StatelessWidget {
     return TextFormField(
       controller: controller,
       obscureText: obscure,
+      onTapOutside: (event) => FocusManager.instance.primaryFocus?.unfocus(),
       readOnly: onTap != null,
       onTap: onTap,
-      autovalidateMode: AutovalidateMode.onUserInteraction,
       textCapitalization: keyboard == TextInputType.emailAddress
           ? TextCapitalization.none
           : TextCapitalization.words,
@@ -115,6 +116,9 @@ class _FormField extends StatelessWidget {
       expands: expands,
       maxLines: expands ? null : maxLines,
       minLines: expands ? null : maxLines,
+      inputFormatters: keyboard == TextInputType.number
+          ? [FilteringTextInputFormatter.digitsOnly]
+          : null,
       keyboardType: keyboard,
       validator: validator,
       textAlignVertical: expands
@@ -137,7 +141,6 @@ class _FormField extends StatelessWidget {
           borderRadius: BorderRadius.circular(expands ? 16 : 50),
           borderSide: const BorderSide(color: Colors.red, width: 1),
         ),
-
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(expands ? 16 : 50),
           borderSide: const BorderSide(color: Colors.red, width: 1.5),

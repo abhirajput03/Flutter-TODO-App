@@ -4,11 +4,9 @@ class UserModel {
   final String email;
   final String gender;
   final String mpin;
-
-  // Recommended additional fields
   final String? contactNo;
-  final String? dob;       // Date of Birth
-  final String? address;   // Full address as a single string
+  final String? dob;       
+  final String? address; 
 
   UserModel({
     required this.firstName,

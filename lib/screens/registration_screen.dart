@@ -109,206 +109,204 @@ class _RegisterScreenState extends State<RegisterScreen> {
         statusBarIconBrightness: Brightness.dark,
         statusBarBrightness: Brightness.dark,
       ),
-      child: GestureDetector(
-        onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
-        child: Scaffold(
-          backgroundColor: colors.surface,
-          body: SafeArea(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Image.asset(
-                        'assets/images/logo.png',
-                        height: 24,
-                        width: 24,
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        "TodoMate",
-                        style: TextStyle(
-                          fontWeight: FontWeight.w600,
-                          fontSize: 20,
-                          color: colors.onSurface,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 20),
-
-                  Text(
-                    "Create Your Account",
-                    style: TextStyle(
-                      fontSize: 26,
-                      fontWeight: FontWeight.bold,
-                      color: colors.onSurface,
+      child: Scaffold(
+        backgroundColor: colors.surface,
+        body: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Image.asset(
+                      'assets/images/logo.png',
+                      height: 24,
+                      width: 24,
                     ),
-                  ),
-                  const SizedBox(height: 6),
-
-                  Text(
-                    "Please enter your details",
-                    style: TextStyle(
-                      fontSize: 15,
-                      color: colors.onSurfaceVariant,
-                    ),
-                  ),
-                  const SizedBox(height: 30),
-
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            LabeledInputField(
-                              label: "First Name",
-                              controller: fnameController,
-                              hint: "First Name",
-                              errorText: firstNameError,
-                              keyboard: TextInputType.text,
-                            ),
-                          ],
-                        ),
+                    const SizedBox(width: 8),
+                    Text(
+                      "TodoMate",
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 20,
+                        color: colors.onSurface,
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            LabeledInputField(
-                              label: "Last Name",
-                              controller: lnameController,
-                              hint: "Last Name",
-                              keyboard: TextInputType.text,
-                              errorText: lastNameError,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-
-                  LabeledInputField(
-                    label: "Email Address",
-                    controller: emailController,
-                    hint: "Email Address",
-                    keyboard: TextInputType.emailAddress,
-                    errorText: emailError,
-                  ),
-                  const SizedBox(height: 16),
-
-                  LabeledInputField(
-                    label: "Contact Number",
-                    controller: contactController,
-                    hint: "Contact Number",
-                    keyboard: TextInputType.phone,
-                    max: 10,
-                    errorText: contactError,
-                  ),
-                  const SizedBox(height: 16),
-
-                  LabeledInputField(
-                    label: "MPIN (4 digits)",
-                    controller: mpinController,
-                    hint: "MPIN",
-                    obscure: !mpinVisible,
-                    keyboard: TextInputType.number,
-                    max: 4,
-                    suffixIcon: IconButton(
-                      icon: Icon(
-                        mpinVisible
-                            ? Icons.visibility_off_outlined
-                            : Icons.visibility_outlined,
-                        color: Colors.grey,
-                      ),
-                      onPressed: () =>
-                          setState(() => mpinVisible = !mpinVisible),
                     ),
-                    errorText: mpinError,
+                  ],
+                ),
+                const SizedBox(height: 20),
+      
+                Text(
+                  "Create Your Account",
+                  style: TextStyle(
+                    fontSize: 26,
+                    fontWeight: FontWeight.bold,
+                    color: colors.onSurface,
                   ),
-                  const SizedBox(height: 16),
-
-                  LabeledInputField(
-                    label: "Date of Birth",
-                    controller: dobController,
-                    hint: "DD/MM/YYYY",
-                    onTap: () => pickDob(), 
-                    keyboard: TextInputType.none,
-                    errorText: dobError,
+                ),
+                const SizedBox(height: 6),
+      
+                Text(
+                  "Please enter your details",
+                  style: TextStyle(
+                    fontSize: 15,
+                    color: colors.onSurfaceVariant,
                   ),
-                  const SizedBox(height: 16),
-
-                  LabeledInputField(
-                    label: "Address",
-                    controller: addressController,
-                    hint: "Address",
-                    maxLines: 3,
-                    errorText: addressError,
-                  ),
-                  const SizedBox(height: 16),
-
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 6),
-                    child: Text("Gender", style: const TextStyle(fontSize: 14)),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 20,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(50),
-                      border: Border.all(width: 1, color: Colors.grey.shade400),
-                    ),
-                    child: DropdownButtonHideUnderline(
-                      child: DropdownButton<String>(
-                        value: gender,
-                        borderRadius: BorderRadius.circular(20),
-                        items: const [
-                          DropdownMenuItem(value: "Male", child: Text("Male")),
-                          DropdownMenuItem(
-                            value: "Female",
-                            child: Text("Female"),
+                ),
+                const SizedBox(height: 30),
+      
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          LabeledInputField(
+                            label: "First Name",
+                            controller: fnameController,
+                            hint: "First Name",
+                            errorText: firstNameError,
+                            keyboard: TextInputType.text,
                           ),
                         ],
-                        onChanged: (val) => setState(() => gender = val!),
                       ),
                     ),
-                  ),
-
-                  const SizedBox(height: 30),
-
-                  PrimaryButton(text: "Sign Up", onPressed: registerUser),
-                  const SizedBox(height: 30),
-
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        "Already have an account?",
-                        style: TextStyle(color: colors.onSurface),
-                      ),
-                      const SizedBox(width: 4),
-                      GestureDetector(
-                        onTap: () => Navigator.pushNamed(context, "/login"),
-                        child: Text(
-                          "Sign In",
-                          style: TextStyle(
-                            color: colors.primary,
-                            fontWeight: FontWeight.w600,
-                            decoration: TextDecoration.underline,
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          LabeledInputField(
+                            label: "Last Name",
+                            controller: lnameController,
+                            hint: "Last Name",
+                            keyboard: TextInputType.text,
+                            errorText: lastNameError,
                           ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+      
+                LabeledInputField(
+                  label: "Email Address",
+                  controller: emailController,
+                  hint: "Email Address",
+                  keyboard: TextInputType.emailAddress,
+                  errorText: emailError,
+                ),
+                const SizedBox(height: 16),
+      
+                LabeledInputField(
+                  label: "Contact Number",
+                  controller: contactController,
+                  hint: "Contact Number",
+                  keyboard: TextInputType.phone,
+                  max: 10,
+                  errorText: contactError,
+                ),
+                const SizedBox(height: 16),
+      
+                LabeledInputField(
+                  label: "MPIN (4 digits)",
+                  controller: mpinController,
+                  hint: "MPIN",
+                  obscure: !mpinVisible,
+                  keyboard: TextInputType.number,
+                  max: 4,
+                  suffixIcon: IconButton(
+                    icon: Icon(
+                      mpinVisible
+                          ? Icons.visibility_off_outlined
+                          : Icons.visibility_outlined,
+                      color: Colors.grey,
+                    ),
+                    onPressed: () =>
+                        setState(() => mpinVisible = !mpinVisible),
+                  ),
+                  errorText: mpinError,
+                ),
+                const SizedBox(height: 16),
+      
+                LabeledInputField(
+                  label: "Date of Birth",
+                  controller: dobController,
+                  hint: "DD/MM/YYYY",
+                  onTap: () => pickDob(),
+                  keyboard: TextInputType.none,
+                  errorText: dobError,
+                ),
+                const SizedBox(height: 16),
+      
+                LabeledInputField(
+                  label: "Address",
+                  controller: addressController,
+                  hint: "Address",
+                  maxLines: 3,
+                  errorText: addressError,
+                ),
+                const SizedBox(height: 16),
+      
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Text("Gender", style: const TextStyle(fontSize: 14)),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(50),
+                    border: Border.all(width: 1, color: Colors.grey.shade400),
+                  ),
+                  child: DropdownButtonHideUnderline(
+                    child: DropdownButton<String>(
+                      value: gender,
+                      borderRadius: BorderRadius.circular(20),
+                      items: const [
+                        DropdownMenuItem(value: "Male", child: Text("Male")),
+                        DropdownMenuItem(
+                          value: "Female",
+                          child: Text("Female"),
+                        ),
+                      ],
+                      onChanged: (val) => setState(() => gender = val!),
+                    ),
+                  ),
+                ),
+      
+                const SizedBox(height: 30),
+      
+                PrimaryButton(text: "Sign Up", onPressed: registerUser),
+                const SizedBox(height: 30),
+      
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      "Already have an account?",
+                      style: TextStyle(color: colors.onSurface),
+                    ),
+                    const SizedBox(width: 4),
+                    GestureDetector(
+                      onTap: () => Navigator.pushNamed(context, "/login"),
+                      child: Text(
+                        "Sign In",
+                        style: TextStyle(
+                          color: colors.primary,
+                          fontWeight: FontWeight.w600,
+                          decoration: TextDecoration.underline,
+                          decorationColor: colors.primary,
                         ),
                       ),
-                    ],
-                  ),
-                ],
-              ),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
         ),
