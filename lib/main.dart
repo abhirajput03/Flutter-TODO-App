@@ -1,17 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'screens/home_screen.dart';
-import 'screens/login_screen.dart';
-import 'screens/registration_screen.dart';
 import 'screens/splash_screen.dart';
 import 'models/todo_model.dart';
 import 'services/user_prefs.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'screens/login_screen.dart';
+import 'screens/registration_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  try {
+    await Firebase.initializeApp();
+    print("Firebase initialized");
+  } catch (e) {
+    print("Error initializing Firebase: $e");
+  }
   // Initialize Hive
   await Hive.initFlutter();
   Hive.registerAdapter(TodoModelAdapter());
@@ -19,7 +26,7 @@ void main() async {
 
   // Initialize SharedPrefs
   await UserPrefs.init();
-
+  // debugPaintSizeEnabled = true;
   runApp(const MyApp());
 }
 
@@ -32,6 +39,8 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
+      // showPerformanceOverlay: true,
+      // debugShowMaterialGrid : true,
       theme: ThemeData(
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(

@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "130172870858",
+    "project_id": "todomate-167cb",
+    "storage_bucket": "todomate-167cb.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:130172870858:android:9a6f19553ede505d615433",
+        "android_client_info": {
+          "package_name": "com.example.first_flutter_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyByc4JqNUMyYEdRIcXbPM6CetsNi5WPqY8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:130172870858:android:7dd8ee95b8f17cc2615433",
+        "android_client_info": {
+          "package_name": "com.wsai.todomate"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyByc4JqNUMyYEdRIcXbPM6CetsNi5WPqY8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

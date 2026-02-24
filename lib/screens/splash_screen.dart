@@ -1,3 +1,6 @@
+import 'dart:developer';
+
+import 'package:first_flutter_app/models/user_model.dart';
 import 'package:flutter/material.dart';
 import '../services/user_prefs.dart';
 import 'package:flutter/services.dart';
@@ -21,17 +24,21 @@ class _SplashScreenState extends State<SplashScreen> {
 
     if (!mounted) return;
 
-    if (!UserPrefs.isRegistered()) {
-      Navigator.pushReplacementNamed(context, "/register");
+    bool isLoggedIn = UserPrefs.isLoggedIn();
+    UserModel? user = UserPrefs.getUser();
+
+    log("User: $user, isLoggedIn: $isLoggedIn");
+
+    if (isLoggedIn && user != null) {
+      Navigator.pushReplacementNamed(context, "/home");
       return;
     }
 
-    if (!UserPrefs.isLoggedIn()) {
-      Navigator.pushReplacementNamed(context, "/login");
-      return;
+    if (isLoggedIn) {
+      UserPrefs.logout();
     }
 
-    Navigator.pushReplacementNamed(context, "/home");
+    Navigator.pushReplacementNamed(context, "/login");
   }
 
   @override
@@ -51,7 +58,7 @@ class _SplashScreenState extends State<SplashScreen> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               ClipRRect(
-                borderRadius: BorderRadius.circular(20), 
+                borderRadius: BorderRadius.circular(20),
                 child: Image.asset(
                   'assets/images/logo.png',
                   width: 150,

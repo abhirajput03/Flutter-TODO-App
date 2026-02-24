@@ -1,5 +1,7 @@
 import 'dart:convert';
+import 'dart:developer';
 import 'package:first_flutter_app/models/user_model.dart';
+import 'package:first_flutter_app/services/firestore_service.dart';
 import 'package:first_flutter_app/services/user_prefs.dart';
 import 'package:first_flutter_app/widgets/rounded_field.dart';
 import 'package:flutter/material.dart';
@@ -27,30 +29,32 @@ class _LoginScreenState extends State<LoginScreen> {
 
     if (!_formKey.currentState!.validate()) return;
 
-    if (!UserPrefs.isRegistered()) {
-      setState(() => loginError = "No user found. Please register first.");
-      return;
+    try {
+      UserModel? user = await FirestoreService.getUserWithEmail(
+        emailController.text.trim(),
+      );
+
+      print("user fetched for login: $user");
+
+      if (user == null) {
+        setState(() => loginError = "No user found with this email");
+        return;
+      }
+
+      if (mpinController.text.trim() != user.mpin) {
+        setState(() => loginError = "Invalid MPIN");
+        return;
+      }
+
+      await UserPrefs.saveUser(jsonEncode(user.toMap()));
+      await UserPrefs.setLoggedIn(true);
+
+      if (!mounted) return;
+      Navigator.pushReplacementNamed(context, "/home");
+    } catch (e) {
+      log("Login error: $e");
+      setState(() => loginError = "An error occurred. Please try again.");
     }
-
-    final storedData = UserPrefs.getUserJson();
-    if (storedData == null) {
-      setState(() => loginError = "User data not found.");
-      return;
-    }
-
-    final userMap = jsonDecode(storedData);
-    final user = UserModel.fromMap(userMap);
-
-    if (emailController.text.trim() != user.email ||
-        mpinController.text.trim() != user.mpin) {
-      setState(() => loginError = "Invalid email or MPIN");
-      return;
-    }
-
-    await UserPrefs.setLoggedIn(true);
-
-    if (!mounted) return;
-    Navigator.pushReplacementNamed(context, "/home");
   }
 
   @override
@@ -113,7 +117,6 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       const SizedBox(height: 30),
 
-                      // Social buttons
                       Row(
                         children: [
                           Expanded(

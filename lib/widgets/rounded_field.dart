@@ -116,7 +116,8 @@ class _FormField extends StatelessWidget {
       expands: expands,
       maxLines: expands ? null : maxLines,
       minLines: expands ? null : maxLines,
-      inputFormatters: keyboard == TextInputType.number
+      inputFormatters:
+          keyboard == TextInputType.number || keyboard == TextInputType.phone
           ? [FilteringTextInputFormatter.digitsOnly]
           : null,
       keyboardType: keyboard,

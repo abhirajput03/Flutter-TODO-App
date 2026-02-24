@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'package:first_flutter_app/models/user_model.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class UserPrefs {
@@ -9,8 +12,6 @@ class UserPrefs {
   static Future init() async {
     _prefs = await SharedPreferences.getInstance();
   }
-
-  static bool isRegistered() => _prefs.containsKey(userKey);
 
   static bool isLoggedIn() => _prefs.getBool(loginKey) ?? false;
 
@@ -24,9 +25,17 @@ class UserPrefs {
 
   static Future logout() async {
     await _prefs.setBool(loginKey, false);
+    await _prefs.remove(userKey);
   }
 
   static String? getUserJson() {
     return _prefs.getString(userKey);
+  }
+
+  static UserModel? getUser() {
+    final json = getUserJson();
+    if (json == null) return null;
+
+    return UserModel.fromMap(jsonDecode(json));
   }
 }

@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import '../models/todo_model.dart';
 import '../services/hive_todo_service.dart';
-import 'package:first_flutter_app/widgets/rounded_field.dart';
+import '../widgets/rounded_field.dart';
 import '../widgets/custom_app_bar.dart';
+import '../services/user_prefs.dart';
 
 class TodoFormScreen extends StatefulWidget {
   final TodoModel? todo;
@@ -23,40 +24,45 @@ class _TodoFormScreenState extends State<TodoFormScreen> {
   @override
   void initState() {
     super.initState();
-
     titleController = TextEditingController(text: widget.todo?.title ?? "");
     descController = TextEditingController(
       text: widget.todo?.description ?? "",
     );
   }
 
-  void saveTodo() {
-    if (titleController.text.trim().isEmpty) return;
+  void saveTodo() async {
+    final currentUser = UserPrefs.getUser();
+    if (currentUser == null) return;
+
+    final trimmedTitle = titleController.text.trim();
+    if (trimmedTitle.isEmpty) return;
 
     if (isEdit) {
-      final updated = TodoModel(
-        id: widget.todo!.id,
-        title: titleController.text.trim(),
+      final updated = widget.todo!.copyWith(
+        title: trimmedTitle,
         description: descController.text.trim(),
+        updatedAt: DateTime.now(),
       );
-      HiveTodoService.updateTodo(widget.index!, updated);
+      await HiveTodoService.updateTodo(widget.index!, updated);
     } else {
       final todo = TodoModel(
         id: DateTime.now().millisecondsSinceEpoch,
-        title: titleController.text.trim(),
+        title: trimmedTitle,
         description: descController.text.trim(),
+        userId: currentUser.id,
+        createdAt: DateTime.now(),
+        updatedAt: DateTime.now(),
       );
-      HiveTodoService.addTodo(todo);
+      await HiveTodoService.addTodo(todo);
     }
 
-    Navigator.pop(context, true);
+    if (context.mounted) Navigator.pop(context, true);
   }
 
-  void deleteTodo() {
+  void deleteTodo() async {
     if (widget.index == null) return;
-
-    HiveTodoService.deleteTodo(widget.index!);
-    Navigator.pop(context, true);
+    await HiveTodoService.deleteTodo(widget.index!);
+    if (context.mounted) Navigator.pop(context, true);
   }
 
   @override
@@ -65,13 +71,12 @@ class _TodoFormScreenState extends State<TodoFormScreen> {
       appBar: buildMyAppBar(
         title: isEdit ? "Edit TODO" : "Add TODO",
         actions: [
-          if (!isEdit)
-            IconButton(icon: const Icon(Icons.check), onPressed: saveTodo),
-    
-          if (isEdit) ...[
-            IconButton(icon: const Icon(Icons.check), onPressed: saveTodo),
-            IconButton(icon: const Icon(Icons.delete_outline),onPressed: deleteTodo),
-          ],
+          IconButton(icon: const Icon(Icons.check), onPressed: saveTodo),
+          if (isEdit)
+            IconButton(
+              icon: const Icon(Icons.delete_outline),
+              onPressed: deleteTodo,
+            ),
         ],
       ),
       body: Padding(

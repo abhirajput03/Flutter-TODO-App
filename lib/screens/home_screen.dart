@@ -1,4 +1,7 @@
-import 'dart:convert';
+import 'package:first_flutter_app/models/todo_model.dart';
+import 'package:first_flutter_app/screens/change_mpin.dart';
+import 'package:first_flutter_app/screens/edit_profile.dart';
+import 'package:first_flutter_app/services/firebase_todo_service.dart';
 import 'package:flutter/material.dart';
 import '../services/hive_todo_service.dart';
 import '../services/user_prefs.dart';
@@ -15,6 +18,11 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   UserModel? user;
+  List<TodoModel> todos = [];
+  bool unsynced = false;
+
+  bool isLoading = true; 
+  bool isSyncing = false;
 
   @override
   void initState() {
@@ -22,17 +30,38 @@ class _HomeScreenState extends State<HomeScreen> {
     loadUser();
   }
 
-  void loadUser() {
-    final jsonData = UserPrefs.getUserJson();
-    if (jsonData != null) {
-      user = UserModel.fromMap(jsonDecode(jsonData));
-      setState(() {});
+  Future<void> loadUser() async {
+    final userData = UserPrefs.getUser();
+    if (userData != null) {
+      setState(() => user = userData);
+
+      await FirebaseTodoService.syncFromFirebase(user!.id);
+
+      await loadTodos();
+      setState(() => isLoading = false);
     }
+  }
+
+  Future<void> loadTodos() async {
+    todos = HiveTodoService.getTodos();
+    unsynced = HiveTodoService.unsynced;
+    setState(() {});
+  }
+
+  Future<void> syncTodos() async {
+    if (user == null) return;
+
+    setState(() => isSyncing = true);
+
+    await FirebaseTodoService.syncToFirebase(user!.id);
+    HiveTodoService.markSynced();
+    await loadTodos();
+
+    setState(() => isSyncing = false);
   }
 
   @override
   Widget build(BuildContext context) {
-    final todos = HiveTodoService.getTodos();
     final colors = Theme.of(context).colorScheme;
 
     return Scaffold(
@@ -51,11 +80,16 @@ class _HomeScreenState extends State<HomeScreen> {
                 padding: const EdgeInsets.all(20),
                 decoration: const BoxDecoration(
                   color: Color(0xFF8049E4),
-                  borderRadius: BorderRadius.only(topRight: Radius.circular(24)),
+                  borderRadius: BorderRadius.only(
+                    topRight: Radius.circular(24),
+                  ),
                 ),
                 child: Row(
                   children: [
-                    CircleAvatar(radius: 28, child: Icon(Icons.person, size: 32)),
+                    const CircleAvatar(
+                      radius: 28,
+                      child: Icon(Icons.person, size: 32),
+                    ),
                     const SizedBox(width: 16),
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -78,30 +112,73 @@ class _HomeScreenState extends State<HomeScreen> {
                   ],
                 ),
               ),
-        
               const SizedBox(height: 10),
-        
               _drawerSection("Personal Info"),
-              _drawerItem(Icons.phone, "Contact Number", user?.contactNo ?? "-"),
-              _drawerItem(Icons.person_outline, "Gender", user?.gender ?? "-"),
-              _drawerItem(Icons.cake_outlined, "Date of Birth", user?.dob ?? "-"),
-              _drawerItem(
-                Icons.location_on_outlined,
-                "Address",
-                user?.address ?? "-",
+              drawerItem(
+                icon: Icons.phone,
+                title: "Contact Number",
+                subtitle: user?.contactNo ?? "-",
               ),
-        
+              drawerItem(
+                icon: Icons.person_outline,
+                title: "Gender",
+                subtitle: user?.gender ?? "-",
+              ),
+              drawerItem(
+                icon: Icons.cake_outlined,
+                title: "Date of Birth",
+                subtitle: user?.dob ?? "-",
+              ),
+              drawerItem(
+                icon: Icons.location_on_outlined,
+                title: "Address",
+                subtitle: user?.address ?? "-",
+              ),
               const Divider(),
-        
               _drawerSection("Settings"),
-              ListTile(
-                leading: const Icon(Icons.logout),
-                title: const Text("Logout"),
+              drawerItem(
+                icon: Icons.lock_outline,
+                title: "Change MPIN",
                 onTap: () async {
+                  Navigator.pop(context);
+                  final updated = await Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => ChangeMpin(user: user!),
+                    ),
+                  );
+                  if (updated == true) loadUser();
+                },
+              ),
+              drawerItem(
+                icon: Icons.edit_outlined,
+                title: "Edit Profile",
+                onTap: () async {
+                  Navigator.pop(context);
+                  final result = await Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => EditProfileScreen(user: user!),
+                    ),
+                  );
+                  if (result == true) loadUser();
+                },
+              ),
+              drawerItem(
+                icon: Icons.delete_outline,
+                title: "Delete Account",
+                onTap: () {
+                  print("Delete Account tapped");
+                },
+              ),
+              drawerItem(
+                icon: Icons.logout,
+                title: "Logout",
+                onTap: () async {
+                  await HiveTodoService.clearAllTodos();
                   await UserPrefs.logout();
-                  if (context.mounted) {
+                  if (context.mounted)
                     Navigator.pushReplacementNamed(context, "/login");
-                  }
                 },
               ),
             ],
@@ -119,59 +196,80 @@ class _HomeScreenState extends State<HomeScreen> {
                 context,
                 MaterialPageRoute(builder: (_) => const TodoFormScreen()),
               );
-              if (done == true) setState(() {});
+              if (done == true) await loadTodos();
             },
           ),
+          if (unsynced)
+            IconButton(
+              icon: isSyncing
+                  ? SizedBox(
+                      width: 24,
+                      height: 24,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.sync),
+              onPressed: isSyncing ? null : syncTodos,
+            ),
         ],
       ),
 
-      body: todos.isEmpty
-          ? Center(
-              child: Text(
-                "No pending tasks!",
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 18, color: colors.onSurfaceVariant),
-              ),
-            )
-          : ListView.builder(
-              padding: const EdgeInsets.all(16),
-              itemCount: todos.length,
-              itemBuilder: (context, index) {
-                final todo = todos[index];
-
-                return Card(
-                  child: ListTile(
-                    onTap: () async {
-                      final done = await Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) =>
-                              TodoFormScreen(todo: todo, index: index),
-                        ),
-                      );
-                      if (done == true) setState(() {});
-                    },
-                    title: Text(
-                      todo.title,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w600,
-                        fontSize: 18,
-                        color: colors.onSurface,
-                      ),
-                    ),
+      body: isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : todos.isEmpty
+              ? Center(
+                  child: Text(
+                    "No pending tasks!",
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                        fontSize: 18, color: colors.onSurfaceVariant),
                   ),
-                );
-              },
-            ),
+                )
+              : ListView.builder(
+                  padding: const EdgeInsets.all(16),
+                  itemCount: todos.length,
+                  itemBuilder: (context, index) {
+                    final todo = todos[index];
+                    return Card(
+                      child: ListTile(
+                        onTap: () async {
+                          final updated = await Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) =>
+                                  TodoFormScreen(todo: todo, index: index),
+                            ),
+                          );
+                          if (updated == true) await loadTodos();
+                        },
+                        title: Text(
+                          todo.title,
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 18,
+                            color: colors.onSurface,
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
     );
   }
 }
 
-Widget _drawerItem(IconData icon, String title, String value) {
+Widget drawerItem({
+  required IconData icon,
+  required String title,
+  String? subtitle,
+  VoidCallback? onTap,
+}) {
   return ListTile(
     leading: Icon(icon),
     title: Text(title),
-    subtitle: Text(value, style: const TextStyle(color: Colors.grey)),
+    subtitle: subtitle != null
+        ? Text(subtitle, style: const TextStyle(color: Colors.grey))
+        : null,
+    onTap: onTap,
   );
 }
 

@@ -1,5 +1,8 @@
 import 'dart:convert';
+import 'dart:developer';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:first_flutter_app/models/user_model.dart';
+import 'package:first_flutter_app/services/firestore_service.dart';
 import 'package:first_flutter_app/services/user_prefs.dart';
 import 'package:first_flutter_app/widgets/rounded_field.dart';
 import 'package:flutter/material.dart';
@@ -40,46 +43,68 @@ class _RegisterScreenState extends State<RegisterScreen> {
       lastNameError = lnameController.text.isEmpty ? "Required" : null;
       emailError = emailController.text.isEmpty ? "Required" : null;
       contactError = contactController.text.length != 10
-          ? "Enter valid 10-digit number"
+          ? "Invalid number"
           : null;
       dobError = dobController.text.isEmpty ? "Required" : null;
       addressError = addressController.text.isEmpty ? "Required" : null;
-      mpinError = mpinController.text.length != 4
-          ? "MPIN must be 4 digits"
-          : null;
+      mpinError = mpinController.text.length != 4 ? "Must be 4 digits" : null;
     });
 
-    if (firstNameError != null ||
-        lastNameError != null ||
-        emailError != null ||
-        contactError != null ||
-        dobError != null ||
-        addressError != null ||
-        mpinError != null) {
-      return;
+    bool hasError = [
+      firstNameError,
+      lastNameError,
+      emailError,
+      contactError,
+      dobError,
+      addressError,
+      mpinError,
+    ].any((error) => error != null);
+    if (hasError) return;
+
+    try {
+      final email = emailController.text.trim();
+
+      UserModel? existingUser = await FirestoreService.getUser(email);
+      log("Existing user check for email '$email': $existingUser");
+
+      if (existingUser != null) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Email already registered. Please login."),
+          ),
+        );
+        return;
+      }
+      final userId = FirebaseFirestore.instance.collection("users").doc().id;
+
+      final newUser = UserModel(
+        id: userId,
+        firstName: fnameController.text.trim(),
+        lastName: lnameController.text.trim(),
+        email: email,
+        gender: gender,
+        mpin: mpinController.text.trim(),
+        contactNo: contactController.text.trim(),
+        dob: dobController.text.trim(),
+        address: addressController.text.trim(),
+      );
+
+      await FirestoreService.addUser(newUser);
+      await UserPrefs.saveUser(jsonEncode(newUser.toMap()));
+      await UserPrefs.setLoggedIn(true);
+
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Account created successfully!")),
+      );
+      Navigator.pushReplacementNamed(context, "/home");
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Registration failed: ${e.toString()}")),
+      );
     }
-
-    final newUser = UserModel(
-      firstName: fnameController.text.trim(),
-      lastName: lnameController.text.trim(),
-      email: emailController.text.trim(),
-      gender: gender,
-      mpin: mpinController.text.trim(),
-      contactNo: contactController.text.trim(),
-      dob: dobController.text.trim(),
-      address: addressController.text.trim(),
-    );
-
-    await UserPrefs.saveUser(jsonEncode(newUser.toMap()));
-    await UserPrefs.setLoggedIn(false);
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text("Account created successfully! Please login."),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
-    Navigator.pushReplacementNamed(context, "/login");
   }
 
   Future<void> pickDob() async {
@@ -136,7 +161,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   ],
                 ),
                 const SizedBox(height: 20),
-      
+
                 Text(
                   "Create Your Account",
                   style: TextStyle(
@@ -146,7 +171,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   ),
                 ),
                 const SizedBox(height: 6),
-      
+
                 Text(
                   "Please enter your details",
                   style: TextStyle(
@@ -155,7 +180,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   ),
                 ),
                 const SizedBox(height: 30),
-      
+
                 Row(
                   children: [
                     Expanded(
@@ -190,7 +215,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   ],
                 ),
                 const SizedBox(height: 16),
-      
+
                 LabeledInputField(
                   label: "Email Address",
                   controller: emailController,
@@ -199,7 +224,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   errorText: emailError,
                 ),
                 const SizedBox(height: 16),
-      
+
                 LabeledInputField(
                   label: "Contact Number",
                   controller: contactController,
@@ -209,7 +234,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   errorText: contactError,
                 ),
                 const SizedBox(height: 16),
-      
+
                 LabeledInputField(
                   label: "MPIN (4 digits)",
                   controller: mpinController,
@@ -224,13 +249,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           : Icons.visibility_outlined,
                       color: Colors.grey,
                     ),
-                    onPressed: () =>
-                        setState(() => mpinVisible = !mpinVisible),
+                    onPressed: () => setState(() => mpinVisible = !mpinVisible),
                   ),
                   errorText: mpinError,
                 ),
                 const SizedBox(height: 16),
-      
+
                 LabeledInputField(
                   label: "Date of Birth",
                   controller: dobController,
@@ -240,7 +264,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   errorText: dobError,
                 ),
                 const SizedBox(height: 16),
-      
+
                 LabeledInputField(
                   label: "Address",
                   controller: addressController,
@@ -249,7 +273,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   errorText: addressError,
                 ),
                 const SizedBox(height: 16),
-      
+
                 Padding(
                   padding: const EdgeInsets.only(bottom: 6),
                   child: Text("Gender", style: const TextStyle(fontSize: 14)),
@@ -278,12 +302,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ),
                   ),
                 ),
-      
+
                 const SizedBox(height: 30),
-      
+
                 PrimaryButton(text: "Sign Up", onPressed: registerUser),
                 const SizedBox(height: 30),
-      
+
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
